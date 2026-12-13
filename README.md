@@ -42,10 +42,10 @@ Ou direto: `gem install br_validators`. A gem está publicada no
 | Chave de acesso | `ChaveAcesso` | NF-e, NFC-e, CT-e e MDF-e, inclusive com CNPJ alfanumérico; confere UF e mês |
 | Processo judicial | `ProcessoCNJ` | numeração única do CNJ |
 
-A regra de cada um está no comentário do módulo, com o link da fonte oficial (Receita
-Federal, Ministério da Saúde, Banco Central, FEBRABAN, Anatel, CONTRAN, CNJ...). O
-título de eleitor é a exceção: o TSE não publica o cálculo, e a regra usada é a que a
-OBMEP documenta.
+A regra de cada um, com o link da fonte oficial (Receita Federal, Ministério da Saúde,
+Banco Central, FEBRABAN, Anatel, CONTRAN, CNJ...), está em
+[`docs/regras-por-arquivo.md`](docs/regras-por-arquivo.md). O título de eleitor é a
+exceção: o TSE não publica o cálculo, e a regra usada é a que a OBMEP documenta.
 
 Cada documento tem os mesmos três métodos:
 
@@ -179,8 +179,7 @@ processo judicial), com mensagens de erro em português e inglês.
 ## Tipos (RBS)
 
 A gem vem com assinaturas de tipo em `sig/`, para quem usa Steep, o Ruby LSP ou outra
-ferramenta que lê RBS. A documentação de cada módulo fica em
-[rubydoc.info](https://rubydoc.info/gems/br_validators).
+ferramenta que lê RBS. A CI confere as assinaturas em todo pull request.
 
 ## Página de teste
 
@@ -191,6 +190,8 @@ Ruby que faz o mesmo.
 
 A página (`public/`) é HTML, CSS e JavaScript puro, sem build, e chama uma função Ruby
 da Vercel (`api/validar.rb`) que usa a própria gem, então as regras ficam num lugar só.
+Ela roda com uma Content Security Policy sem `unsafe-inline` e com Trusted Types: nenhum
+código consegue montar HTML ou script a partir de texto.
 O visual segue o do [portfólio do autor](https://pedrassolli.vercel.app), com as fontes
 [Geist e Geist Mono](https://github.com/vercel/geist-font) (licença OFL, em
 `public/fontes`).
@@ -215,9 +216,19 @@ bundle exec rake test   # testes (a cobertura mínima é 100% das linhas)
 bundle exec rubocop     # estilo
 bundle exec rbs -r uri -I sig validate   # assinaturas de tipo
 node --test "test/js/*.test.mjs"   # testes da página de teste
+npx -y prettier@3.8.1 --check public test/js vercel.json   # formatação da página
 ```
 
-O passo a passo para contribuir está no [CONTRIBUTING.md](CONTRIBUTING.md).
+A CI roda tudo isso nas versões de Ruby suportadas, monta e instala a gem e confere os
+workflows com o actionlint, o zizmor (segurança) e o shellcheck. O código não tem
+comentários ([ADR 0001](docs/adr/0001-sem-comentarios.md)): o que não é óbvio fica em
+[`docs/cuidados-no-codigo.md`](docs/cuidados-no-codigo.md). O passo a passo para
+contribuir está no [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Segurança
+
+Para avisar de uma falha, siga o [SECURITY.md](SECURITY.md) (aviso privado pelo GitHub).
+Onde fica cada segredo do projeto e como trocar: [`docs/SEGREDOS.md`](docs/SEGREDOS.md).
 
 ## Licença
 
