@@ -3,8 +3,6 @@
 require "test_helper"
 require_relative "../api/validar"
 
-# Testa a função da Vercel sem servidor: o request e o response são objetos
-# simples com os mesmos métodos que o runtime usa.
 describe "api/validar.rb" do
   let(:query) { { "documento" => "cpf", "valor" => "12345678909" } }
   let(:request) { Struct.new(:query).new(query) }
@@ -96,7 +94,6 @@ describe "api/validar.rb" do
     assert_equal "valor muito longo", subject["erro"]
   end
 
-  # O WEBrick da Vercel entrega os parâmetros como bytes (encoding binário).
   it "aceita a linha de boleto copiada com espaço não separável" do
     linha = "00190.00009\u00A002345.678904 12345.678176 1 10000000012345"
     query.merge!("documento" => "boleto".b, "valor" => linha.b)

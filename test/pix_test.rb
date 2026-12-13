@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# Chaves fictícias, criadas só para os testes.
 describe BrValidators::Pix do
   subject { BrValidators::Pix }
 

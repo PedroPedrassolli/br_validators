@@ -8,7 +8,6 @@
       name="description"
       content="Teste no navegador a gem Ruby br_validators: CPF, CNPJ alfanumérico, CNS, Pix, boleto, CEP, telefone, placa, RENAVAM, título de eleitor, chave de NF-e e processo judicial."
     />
-    <!-- O site também abre em br-validators-gem.vercel.app; o canonical diz qual é o principal. -->
     <link rel="canonical" href="https://br-validators.vercel.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
@@ -24,10 +23,8 @@
     <meta property="og:image:alt" content="br_validators: um CPF validado em Ruby" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <!-- Cor da barra do navegador no celular; o tema.js troca no tema claro. -->
     <meta name="theme-color" content="#09090f" />
     <script src="/tema.js"></script>
-    <!-- As fontes aparecem logo no título: carregar junto com o CSS evita a troca na tela. -->
     <link rel="preload" href="/fontes/geist.woff" as="font" type="font/woff" crossorigin />
     <link rel="preload" href="/fontes/geist-mono.woff" as="font" type="font/woff" crossorigin />
     <link rel="stylesheet" href="/style.css" />
@@ -36,7 +33,6 @@
   <body>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
-    <!-- Mesmo cabeçalho do portfólio: a marca à esquerda, links e tema à direita. -->
     <header class="topo">
       <div class="topo-dentro">
         <a class="marca" href="/">
@@ -49,7 +45,6 @@
             <li><a href="https://rubygems.org/gems/br_validators">RubyGems</a></li>
           </ul>
         </nav>
-        <!-- O rótulo muda com o tema (app.mjs); este é o do tema escuro, o padrão. -->
         <button type="button" id="tema" class="botao-tema" aria-label="Mudar para o tema claro">
           <svg class="sol" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="4" />
@@ -80,13 +75,7 @@
       </section>
 
       <div class="grade">
-        <!-- O cartão do formulário, com o resultado no pé. -->
         <form id="formulario" class="cartao">
-          <!--
-            Botões de rádio de verdade, com cara de etiqueta: dá para escolher com as
-            setas do teclado e o leitor de tela anuncia "1 de 12". A ordem e os
-            valores são os mesmos de DOCUMENTOS em resultado.mjs.
-          -->
           <fieldset class="documentos">
             <legend>Documento</legend>
             <div class="opcoes">
@@ -141,11 +130,6 @@
             </div>
           </fieldset>
 
-          <!--
-            autocapitalize/autocorrect desligados: o teclado do celular colocaria a
-            primeira letra do e-mail da chave Pix em maiúscula, e a chave seria recusada.
-            O rótulo, a dica e o inputmode (teclado de números ou de letras) mudam com o documento.
-          -->
           <label for="valor" id="rotulo" class="rotulo">Número do CPF</label>
           <input
             id="valor"
@@ -167,18 +151,15 @@
             <button type="button" id="exemplo" class="botao secundario">Testar com um exemplo</button>
           </div>
 
-          <!-- Preenchido pelo app.mjs depois de validar. -->
           <section id="resultado" class="resultado" aria-live="polite"></section>
         </form>
 
-        <!-- Janela de código como a do topo do portfólio, com as cores do tema Dracula. -->
         <section class="janela" aria-labelledby="titulo-codigo">
           <div class="janela-topo">
             <span class="bolinhas" aria-hidden="true"><span></span><span></span><span></span></span>
             <h2 id="titulo-codigo">No seu código Ruby</h2>
             <button type="button" class="copiar" data-copiar="trecho">Copiar</button>
           </div>
-          <!-- tabindex: no celular as linhas longas rolam de lado, e o teclado também precisa chegar lá. -->
           <pre tabindex="0"><code id="trecho"></code></pre>
           <p class="nota">
             Num model do Rails: <code id="rails">validates :cpf, cpf: true</code>. Mais exemplos no

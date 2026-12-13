@@ -1,16 +1,3 @@
-# Publica a gem no RubyGems. Dois jeitos de disparar:
-#   - botão "Run workflow" na aba Actions, com a main selecionada: o próprio
-#     workflow cria a tag vX.Y.Z da versão atual e publica;
-#   - criar e enviar a tag vX.Y.Z na main (git tag v0.2.0 && git push origin v0.2.0).
-#
-# Usa o "trusted publishing" do RubyGems: o RubyGems confia neste workflow
-# (pelo token OIDC que o GitHub gera na hora), então nenhum token de API fica
-# guardado nos secrets do repositório.
-# Configuração no RubyGems: repositório PedroPedrassolli/br_validators,
-# workflow release.yml, environment "release".
-#
-# Este job pode publicar a gem, então as Actions ficam fixadas pelo commit (SHA):
-# ninguém consegue trocar o código delas mudando uma tag.
 name: Release
 
 on:
@@ -21,7 +8,6 @@ on:
 permissions:
   contents: read
 
-# Duas publicações ao mesmo tempo brigariam pela mesma tag.
 concurrency:
   group: release
   cancel-in-progress: false
@@ -33,8 +19,8 @@ jobs:
     timeout-minutes: 10
     environment: release
     permissions:
-      id-token: write # o RubyGems confere que o pedido vem deste workflow
-      contents: write # o rake release cria e envia a tag da versão
+      id-token: write
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,11 +31,6 @@ jobs:
           ruby-version: "3.4"
           bundler-cache: true
 
-      # Evita publicar a versão errada.
-      #   Pelo botão: só a partir da main, e a versão ainda não pode ter sido
-      #   publicada (a tag vX.Y.Z não pode existir).
-      #   Pela tag: a tag v0.1.0 só passa se a gem for 0.1.0, e o commit da tag
-      #   precisa estar na main (não dá para publicar uma branch qualquer).
       - name: Conferir a versão
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,7 +51,6 @@ jobs:
               echo "::error title=Versão::A tag $GITHUB_REF_NAME não bate com a versão da gem ($version)."
               exit 1
             fi
-            # "identical" ou "behind": o commit da tag é a main ou já faz parte dela.
             status=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq .status)
             if [ "$status" != "identical" ] && [ "$status" != "behind" ]; then
               echo "::error title=Branch::O commit da tag (${GITHUB_SHA:0:7}) não está na main."

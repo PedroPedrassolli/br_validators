@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# 1023 8501 0671 é o exemplo da OBMEP; os outros são fictícios, gerados para os testes.
 describe BrValidators::TituloEleitor do
   subject { BrValidators::TituloEleitor }
 

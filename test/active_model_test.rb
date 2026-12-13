@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# Model de exemplo, só para os testes.
 class Cadastro
   include ActiveModel::Validations
 
@@ -83,7 +82,6 @@ describe "validação com ActiveModel" do
       assert_equal %i[cpf cnpj cns boleto], subject.errors.attribute_names
     end
 
-    # A mensagem é montada quando é lida, então tudo fica dentro do with_locale.
     it "mostra as mensagens em português" do
       I18n.with_locale(:"pt-BR") do
         subject.valid?

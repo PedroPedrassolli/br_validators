@@ -1,16 +1,3 @@
-// Funções da página que não mexem no HTML, para dar para testar com node --test.
-
-// Tudo o que a página precisa saber de cada documento, na ordem dos botões:
-// - mascara: o modelo do formato, que aparece apagado no campo vazio;
-// - exemplo: fictício, o mesmo usado nos testes da gem;
-// - nome e feminino: para escrever "CPF válido" ou "Placa válida";
-// - rotulo e dica: o que aparece em cima e embaixo do campo;
-// - teclado: "numeric" abre o teclado de números no celular, "tel" o de telefone
-//   (com + e parênteses) e "text" o com letras (CNPJ alfanumérico, placa, e-mail);
-// - modulo e metodos: o módulo da gem e os métodos que o trecho de código mostra;
-// - tamanhos e tamanhoCerto: quantos caracteres o documento tem sem a máscara
-//   (null quando varia, como na chave Pix e no telefone com ou sem +55);
-// - regra: o que mais precisa estar certo quando o tamanho já está.
 export const DOCUMENTOS = {
   cpf: {
     mascara: "000.000.000-00",
@@ -174,7 +161,6 @@ export const DOCUMENTOS = {
   },
 };
 
-// Nomes em português para os tipos que a API devolve.
 const TIPOS = {
   cpf: "chave de CPF",
   cnpj: "chave de CNPJ",
@@ -189,7 +175,6 @@ const TIPOS = {
   mercosul: "placa Mercosul",
 };
 
-// Rótulo do "detalhe" que a API devolve para alguns documentos.
 const DETALHES = {
   telefone: "DDD",
   titulo_eleitor: "UF de emissão",
@@ -197,17 +182,13 @@ const DETALHES = {
   chave_acesso: "Modelo",
 };
 
-// Nome dos modelos mais comuns de documento fiscal (o código vem na chave de acesso).
 const MODELOS = { 55: "NF-e", 65: "NFC-e", 57: "CT-e", 67: "CT-e OS", 58: "MDF-e" };
 
-// Endereço da função Ruby que valida (api/validar.rb).
 export function urlDaValidacao(documento, valor) {
   const params = new URLSearchParams({ documento, valor: valor.trim() });
   return `/api/validar?${params}`;
 }
 
-// Explica por que o documento é inválido: primeiro o tamanho, que é o erro mais
-// comum (faltou ou sobrou um dígito); com o tamanho certo, o que mais é conferido.
 export function motivo(documento, caracteres) {
   const { tamanhos, tamanhoCerto, regra } = DOCUMENTOS[documento];
   if (!tamanhos || caracteres == null || tamanhos.includes(caracteres)) return regra;
@@ -217,8 +198,6 @@ export function motivo(documento, caracteres) {
   return `Tem ${contagem}, sem contar pontos, traços e espaços. ${tamanhoCerto}.`;
 }
 
-// Transforma a resposta da API no que a página mostra:
-// { estado: "valido" | "invalido" | "erro", titulo, dados: [[rótulo, valor]], motivo }.
 export function descrever(resposta) {
   if (resposta.erro) {
     return { estado: "erro", titulo: "Não deu para validar", dados: [], motivo: resposta.erro };
@@ -250,16 +229,12 @@ export function descrever(resposta) {
   return { estado: "valido", titulo: `${documento.nome} ${adjetivo("válid")}`, dados, motivo: null };
 }
 
-// Texto Ruby entre aspas duplas: escapa a barra, as aspas e o "#{" da interpolação.
 export function textoRuby(valor) {
   return `"${valor.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("#{", "\\#{")}"`;
 }
 
-// Campo da resposta da API que traz o retorno de cada método. Os métodos a mais
-// (uf, ddd, segmento, modelo) vêm todos no "detalhe".
 const RETORNOS = { "valid?": "valido", format: "formatado", type: "tipo" };
 
-// O que o método devolveu, escrito como o Ruby mostraria (true, nil, :celular, "PR").
 function retornoRuby(metodo, resposta) {
   const valor = resposta[RETORNOS[metodo] ?? "detalhe"];
   if (valor == null) return "nil";
@@ -267,9 +242,6 @@ function retornoRuby(metodo, resposta) {
   return metodo === "type" ? `:${valor}` : textoRuby(valor);
 }
 
-// Linhas do trecho de código Ruby que faz o mesmo que a página. O valor vai numa
-// variável com o nome do documento, para as chamadas caberem na tela do celular.
-// Depois de validar, cada chamada ganha embaixo a linha "# => o que devolveu".
 export function trechoRuby(documento, valor, resposta = null) {
   const { modulo, metodos } = DOCUMENTOS[documento];
   const linhas = ['require "br_validators"', "", `${documento} = ${textoRuby(valor.trim())}`, ""];
@@ -280,9 +252,6 @@ export function trechoRuby(documento, valor, resposta = null) {
   return linhas;
 }
 
-// Pedaços de código que ganham cor na janela de código (cores do tema Dracula, as
-// mesmas do portfólio): textos entre aspas, a palavra require, constantes
-// (BrValidators::CPF), símbolos (:mercosul) e true, false e nil.
 const PEDACOS_COM_COR = /"(?:[^"\\]|\\.)*"|\brequire\b|\b(?:true|false|nil)\b|\b[A-Z]\w*(?:::[A-Z]\w*)*|:\w+[?!]?/g;
 
 function tipoDoPedaco(texto) {
@@ -292,9 +261,6 @@ function tipoDoPedaco(texto) {
   return "literal";
 }
 
-// Separa uma linha do trecho Ruby em pedaços [tipo, texto]; o tipo vira a classe
-// do <span> (tipo "" fica na cor normal). Juntando os textos, volta a linha inteira.
-// Na linha "# => resultado", o "# =>" é comentário e o resultado ganha a cor dele.
 export function realce(linha) {
   if (linha.startsWith("# => ")) return [["comentario", "# => "], ...realce(linha.slice(5))];
   if (linha.startsWith("#")) return [["comentario", linha]];

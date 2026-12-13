@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# CPFs fictícios, gerados só para os testes.
 describe BrValidators::CPF do
   subject { BrValidators::CPF }
 
@@ -76,8 +75,6 @@ describe BrValidators::CPF do
     end
   end
 
-  # Texto copiado de PDF ou de site costuma trazer espaço não separável (U+00A0),
-  # e texto corrompido pode ter bytes que não são UTF-8 válido.
   describe "entradas copiadas ou corrompidas" do
     it "aceita espaço não separável e outros espaços Unicode" do
       assert subject.valid?("123.456.789-09\u00A0")

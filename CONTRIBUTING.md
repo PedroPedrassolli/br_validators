@@ -15,15 +15,18 @@ PR de fork não é mesclado sozinho: precisa de revisão.
 
 ## Regras do código
 
-- Código simples, que um dev júnior entenda. Comentários em português explicando o porquê.
+- Código simples, que um dev júnior entenda, e **sem comentários**
+  ([ADR 0001](docs/adr/0001-sem-comentarios.md)): o porquê fica no nome, no teste, em
+  [`docs/regras-por-arquivo.md`](docs/regras-por-arquivo.md) (regra e fonte de cada documento)
+  e em [`docs/cuidados-no-codigo.md`](docs/cuidados-no-codigo.md) (página, testes e automações).
 - Sem dependências em tempo de execução.
 - Todo validador tem `valid?`, `format` e `strip`, e testes com os casos de borda:
   todos os dígitos iguais, com e sem máscara, espaços, tamanho errado, letras onde não pode.
 - Cobertura de 100% das linhas (o `test/test_helper.rb` cobra isso).
 - Regra de documento sempre conferida na fonte oficial (Receita Federal, Ministério da
   Saúde, Banco Central, FEBRABAN, Anatel, CONTRAN/Denatran, CNJ, Portal da NF-e). Coloque o
-  link no comentário do módulo. Sem fonte oficial pública (como PIS/NIS e CNH hoje), o
-  documento fica de fora; o título de eleitor é a exceção documentada no módulo.
+  link na seção do arquivo em `docs/regras-por-arquivo.md`. Sem fonte oficial pública (como PIS/NIS e CNH hoje), o
+  documento fica de fora; o título de eleitor é a exceção documentada em `docs/regras-por-arquivo.md`.
 - Dados de exemplo sempre fictícios, gerados para os testes.
 - Os testes nunca chamam a internet: as consultas online (`consulta.rb`) usam um cliente
   falso, e o cliente HTTP é testado contra um servidor local.

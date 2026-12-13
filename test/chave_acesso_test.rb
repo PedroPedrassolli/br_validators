@@ -2,8 +2,6 @@
 
 require "test_helper"
 
-# Chaves fictícias: emitente com o CNPJ de exemplo 11.222.333/0001-81 ou com o
-# CNPJ alfanumérico do manual da Receita (12.ABC.345/01DE-35).
 describe BrValidators::ChaveAcesso do
   subject { BrValidators::ChaveAcesso }
 
