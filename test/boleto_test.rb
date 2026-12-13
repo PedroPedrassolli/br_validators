@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# Linhas digitáveis fictícias, montadas só para os testes.
 describe BrValidators::Boleto do
   subject { BrValidators::Boleto }
 

@@ -2,8 +2,6 @@
 
 require "test_helper"
 
-# CNPJs fictícios, gerados só para os testes. O 12.ABC.345/01DE-35 é o exemplo
-# do manual da Receita Federal.
 describe BrValidators::CNPJ do
   subject { BrValidators::CNPJ }
 
@@ -54,10 +52,8 @@ describe BrValidators::CNPJ do
     end
 
     it "recusa letras fora do ASCII que o Unicode passaria para maiúsculas" do
-      # Válidos com letras ASCII...
       assert subject.valid?("12ABCI3450DE60")
       assert subject.valid?("12SS34ABCD0193")
-      # ...mas "ı" (i sem ponto), "ſ" (s longo) e "ß" não são letras de CNPJ.
       refute subject.valid?("12abcı3450de60")
       refute subject.valid?("12ſS34ABCD0193")
       refute subject.valid?("12ß34ABCD0193")

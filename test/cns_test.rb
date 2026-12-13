@@ -2,8 +2,6 @@
 
 require "test_helper"
 
-# Números de CNS fictícios, gerados só para os testes com as rotinas do
-# Ministério da Saúde.
 describe BrValidators::CNS do
   subject { BrValidators::CNS }
 
@@ -41,7 +39,7 @@ describe BrValidators::CNS do
     it "recusa números que começam com 0, 3, 4, 5 ou 6" do
       refute subject.valid?("000000000000000")
       refute subject.valid?("300000000000000")
-      refute subject.valid?("600000000000009") # passaria na regra do 7, 8 e 9
+      refute subject.valid?("600000000000009")
     end
 
     it "recusa tamanho errado, inclusive com o número da via no fim" do

@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# Códigos fictícios, gerados só para os testes.
 describe BrValidators::RENAVAM do
   subject { BrValidators::RENAVAM }
 

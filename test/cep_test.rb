@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# CEPs usados só como exemplo de formato.
 describe BrValidators::CEP do
   subject { BrValidators::CEP }
 

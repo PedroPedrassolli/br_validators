@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# Números fictícios (unidade de origem 9999), gerados só para os testes.
 describe BrValidators::ProcessoCNJ do
   subject { BrValidators::ProcessoCNJ }
 

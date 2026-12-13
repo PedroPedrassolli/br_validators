@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# Números fictícios, criados só para os testes.
 describe BrValidators::Telefone do
   subject { BrValidators::Telefone }
 

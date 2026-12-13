@@ -5,11 +5,12 @@ AllCops:
   Exclude:
     - "vendor/**/*"
 
-# Aspas duplas em tudo: assim não é preciso trocar de aspas ao interpolar.
 Style/StringLiterals:
   EnforcedStyle: double_quotes
 
-# Os testes usam describe/it, que viram blocos grandes.
 Metrics/BlockLength:
   Exclude:
     - "test/**/*"
+
+Style/Documentation:
+  Enabled: false

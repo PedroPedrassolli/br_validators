@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# Placas fictícias; ABC-1234 → ABC1C34 é o exemplo da Resolução CONTRAN 780/2019.
 describe BrValidators::Placa do
   subject { BrValidators::Placa }
 

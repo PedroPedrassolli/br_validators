@@ -4,12 +4,9 @@ require "test_helper"
 require "socket"
 require "br_validators/consulta"
 
-# Nenhum teste chama a internet: as consultas usam um cliente falso, e o cliente
-# HTTP de verdade conversa com um servidor de mentira na própria máquina.
 describe BrValidators::Consulta do
   subject { BrValidators::Consulta }
 
-  # Responde sempre o mesmo [status, corpo] e guarda os endereços pedidos.
   let(:cliente) do
     Class.new do
       attr_reader :pedidos
@@ -136,7 +133,6 @@ describe BrValidators::Consulta do
     end
 
     it "troca bytes que não são UTF-8 por � para o resultado sobreviver ao JSON.generate" do
-      # Net::HTTP entrega o corpo sem encoding (binário).
       responder(200, "{\"city\":\"S\xE3o Paulo\"}".b)
       resultado = subject.cep("01001-000")
       assert_equal "S�o Paulo", resultado["city"]
@@ -154,7 +150,6 @@ end
 describe BrValidators::Consulta::HTTP do
   subject { BrValidators::Consulta::HTTP }
 
-  # Servidor de mentira: aceita uma conexão, lê o pedido e devolve uma resposta fixa.
   def servidor_local(resposta)
     servidor = TCPServer.new("127.0.0.1", 0)
     pedido = Queue.new
@@ -168,7 +163,6 @@ describe BrValidators::Consulta::HTTP do
     [servidor.addr[1], pedido]
   end
 
-  # Linhas do pedido HTTP até a linha em branco que fecha os cabeçalhos.
   def ler_cabecalhos(conexao)
     linhas = []
     while (linha = conexao.gets) && linha != "\r\n"

@@ -4,9 +4,6 @@ require "test_helper"
 require "open3"
 require "rbconfig"
 
-# require "br_validators/documentos" é a saída para o app que já tem um
-# CpfValidator próprio. Cada teste roda o código num Ruby separado, porque neste
-# processo os validadores do ActiveModel já foram carregados pelo test_helper.
 describe "br_validators/documentos" do
   let(:codigo) { 'require "active_model"; require "br_validators/documentos"; print defined?(CpfValidator).inspect' }
 
