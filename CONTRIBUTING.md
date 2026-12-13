@@ -63,6 +63,16 @@ quebra quem já usa → 1.0.0.
 - Workflows disparados por `workflow_run` usam a versão que está na `main`.
 - As Actions dos workflows ficam fixadas pelo commit (SHA), com a versão num comentário.
   Não troque por `@v7`: uma tag pode ser movida para outro código. O Dependabot atualiza.
+- O zizmor confere a segurança dos workflows na CI. O token só lê o código (`contents: read`);
+  quem precisa de mais pede no próprio job, com `permissions: {}` no topo do arquivo, e o
+  `checkout` não guarda o token (`persist-credentials: false`). Os dois avisos ignorados
+  (`workflow_run` no Auto-merge e `issue_comment` no Rodapé) são de propósito: nenhum dos
+  dois roda código do PR. O *Release* instala as gems sem cache, para um cache envenenado
+  não entrar na gem publicada.
+- A CSP da página exige Trusted Types (`require-trusted-types-for 'script'`, sem nenhuma
+  política): `innerHTML`, `insertAdjacentHTML`, `document.write` e `script.src` com texto
+  quebram a página. Monte o resultado com `textContent` e `createElement`, como hoje.
+- Segredos: [docs/SEGREDOS.md](docs/SEGREDOS.md). Falha de segurança: [SECURITY.md](SECURITY.md).
 - O script `.github/scripts/jira-transition.sh` nunca deixa um job vermelho: se o card
   não existe ou o Jira não responde, ele só avisa.
 - Se você mudar o `auto-merge.yml`, abra o PR como rascunho: até o merge, quem decide é a
