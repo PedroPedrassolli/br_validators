@@ -18,7 +18,7 @@ Ajuda muito mandar:
 
 ## O que vale testar
 
-- A gem `br_validators`, a página no ar (<https://br-validators-349061930173.southamerica-east1.run.app>), a função
+- A gem `br_validators`, a página no ar (<https://br-validators.cloud.run>), a função
   `/api/validar` e este código.
 - Ficam de fora: derrubar o site (negação de serviço ou enxurrada de pedidos), engenharia
   social e os serviços que o projeto usa (Google Cloud, RubyGems, BrasilAPI e GitHub). Falha num

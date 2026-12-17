@@ -4,7 +4,7 @@
 [![CI](https://github.com/PedroPedrassolli/br_validators/actions/workflows/ci.yml/badge.svg)](https://github.com/PedroPedrassolli/br_validators/actions/workflows/ci.yml)
 
 Gem Ruby para validar e formatar documentos brasileiros, sem dependências. Dá para
-testar cada documento no navegador em https://br-validators-349061930173.southamerica-east1.run.app.
+testar cada documento no navegador em https://br-validators.cloud.run.
 
 ```ruby
 require "br_validators"
@@ -183,7 +183,7 @@ ferramenta que lê RBS. A CI confere as assinaturas em todo pull request.
 
 ## Página de teste
 
-Dá para testar cada validador no navegador em https://br-validators-349061930173.southamerica-east1.run.app. O link
+Dá para testar cada validador no navegador em https://br-validators.cloud.run. O link
 pode abrir direto num documento: `?documento=placa`, `?documento=boleto`... A página
 mostra o resultado, explica por que um número é inválido e monta o trecho de código
 Ruby que faz o mesmo.
@@ -192,7 +192,7 @@ A página (`public/`) é HTML, CSS e JavaScript puro, sem build, e chama uma fun
 (`api/validar.rb`) que usa a própria gem, então as regras ficam num lugar só.
 Ela roda com uma Content Security Policy sem `unsafe-inline` e com Trusted Types: nenhum
 código consegue montar HTML ou script a partir de texto.
-O visual segue o do [portfólio do autor](https://portfolio-349061930173.southamerica-east1.run.app), com as fontes
+O visual segue o do [portfólio do autor](https://pedrassolli.cloud.run), com as fontes
 [Geist e Geist Mono](https://github.com/vercel/geist-font) (licença OFL, em
 `public/fontes`).
 
