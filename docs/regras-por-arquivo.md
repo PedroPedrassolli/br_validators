@@ -4,7 +4,7 @@ A regra de cada documento, a fonte oficial e o porquê de cada detalhe, arquivo 
 
 ## `api/validar.rb`
 
-- `module ValidarApi`: Função da Vercel que a página de teste chama. Usa a própria gem, então as regras de validação ficam num lugar só.
+- `module ValidarApi`: Função que a página de teste chama. Usa a própria gem, então as regras de validação ficam num lugar só.
 
 GET /api/validar?documento=cpf&valor=123.456.789-09 => {"documento":"cpf","valido":true,"formatado":"123.456.789-09","tipo":null,"detalhe":null, "caracteres":11}
 
@@ -14,13 +14,13 @@ GET /api/validar?documento=cpf&valor=123.456.789-09 => {"documento":"cpf","valid
 
 - `TAMANHO_MAXIMO = 100`: Nenhum documento tem mais que isso; recusa textos enormes logo de cara.
 
-- `def self.parametro(valor)`: O servidor da Vercel (WEBrick) entrega os parâmetros da URL como bytes, sem encoding. Marcar como UTF-8 deixa a gem reconhecer os espaços Unicode, como o espaço não separável que vem junto ao copiar um boleto de um PDF.
+- `def self.parametro(valor)`: O WEBrick entrega os parâmetros da URL como bytes, sem encoding. Marcar como UTF-8 deixa a gem reconhecer os espaços Unicode, como o espaço não separável que vem junto ao copiar um boleto de um PDF.
 
 - `def self.responder(documento, valor)`: Devolve [status HTTP, corpo da resposta].
 
-- `Handler = proc do |request, response|`: Formato que o runtime Ruby da Vercel espera: um Proc chamado Handler.
+- `Handler = proc do |request, response|`: Um Proc chamado Handler: o `deploy/cloudrun/servidor.rb` liga cada um na rota `/api/NOME_DO_ARQUIVO`.
 
-- `response["Cache-Control"] = "public, max-age=0, s-maxage=86400" if status == 200`: A resposta só depende da URL: a Vercel pode guardar em cache e responder sem rodar a função de novo (economiza execuções no plano gratuito).
+- `response["Cache-Control"] = "public, max-age=0, s-maxage=86400" if status == 200`: A resposta só depende da URL: o navegador e qualquer cache no caminho podem guardar por 1 dia.
 
 ## `br_validators.gemspec`
 

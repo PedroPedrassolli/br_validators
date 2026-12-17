@@ -76,7 +76,7 @@ describe "api/validar.rb" do
     assert_nil subject["formatado"]
   end
 
-  it "manda JSON e deixa a resposta válida em cache na Vercel" do
+  it "manda JSON e deixa a resposta válida em cache" do
     subject
     assert_equal "application/json; charset=utf-8", response["Content-Type"]
     assert_equal "public, max-age=0, s-maxage=86400", response["Cache-Control"]

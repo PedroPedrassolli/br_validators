@@ -14,8 +14,9 @@ A publicação no RubyGems não usa token guardado: o *Release* entra pelo *trus
 outros workflows usam só o `GITHUB_TOKEN` que o GitHub cria em cada execução, com as
 permissões escritas no próprio job.
 
-Não é segredo: `BUNDLE_WITHOUT` (variável comum na Vercel, para a função não instalar as gems
-de desenvolvimento e teste).
+O deploy no Google Cloud Run também não guarda chave: o GitHub prova quem é para o Google
+(Workload Identity Federation), e o `cloud-run.yml` só tem os nomes da conta, que não são
+segredo.
 
 ## Vazou um segredo
 
@@ -33,11 +34,12 @@ O GitHub barra o push de token conhecido (push protection) e avisa dos que já e
 
 A cada três meses, ou depois de mexer em algum serviço:
 
-- **Todas as contas** (GitHub, RubyGems, Vercel, Atlassian e Slack): verificação em duas
+- **Todas as contas** (GitHub, RubyGems, Google Cloud, Atlassian e Slack): verificação em duas
   etapas ligada. No RubyGems, a exigência de MFA para publicar também.
 - **RubyGems** → a gem → Trusted publishers: só o `release.yml` deste repositório.
 - **GitHub** → Settings → Advanced Security: secret scanning, push protection, CodeQL na
   configuração padrão, alertas do Dependabot e o aviso privado de vulnerabilidade ligados.
   Settings → Environments → `release`: só a `main` e as tags `v*` podem usar.
-- **Vercel** → o projeto → Settings → Deployment Protection: Standard Protection.
+- **Google Cloud** → IAM: a conta `github-deploy` só com Cloud Run Admin, Artifact Registry
+  Writer e Service Account User.
 - **Atlassian** → API tokens: só os tokens em uso, com validade.

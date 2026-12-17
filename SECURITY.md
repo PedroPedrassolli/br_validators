@@ -18,10 +18,10 @@ Ajuda muito mandar:
 
 ## O que vale testar
 
-- A gem `br_validators`, a página no ar (<https://br-validators.vercel.app>), a função
+- A gem `br_validators`, a página no ar (<https://br-validators-349061930173.southamerica-east1.run.app>), a função
   `/api/validar` e este código.
 - Ficam de fora: derrubar o site (negação de serviço ou enxurrada de pedidos), engenharia
-  social e os serviços que o projeto usa (Vercel, RubyGems, BrasilAPI e GitHub). Falha num
+  social e os serviços que o projeto usa (Google Cloud, RubyGems, BrasilAPI e GitHub). Falha num
   deles vai para o programa de segurança do próprio serviço.
 - Documento válido recusado (ou inválido aceito) é bug, não falha de segurança: abra uma
   issue com o documento de exemplo.
