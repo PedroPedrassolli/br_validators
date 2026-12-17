@@ -102,6 +102,12 @@ As Actions estão fixadas pelo commit (o SHA), com a versão no comentário: uma
 
 - `- name: Formatação (Prettier)`: Versão exata: com "prettier@3", uma versão nova do Prettier podia mudar a formatação e quebrar a CI sem ninguém ter mexido no código.
 
+## `.github/workflows/cloud-run.yml`
+
+- `--min-instances 1`: Fica sempre uma instância ligada. Sem ela, quem abre a página depois de um tempo parado espera o container subir; na Vercel a página vinha da CDN na hora. A instância parada custa pouco e o teste grátis do Google Cloud cobre.
+- `--memory 256Mi`: O WEBrick com a gem usa bem menos que isso. Menos memória deixa a instância sempre ligada mais barata.
+- `grep -qi "^content-encoding: br"`: Confere que a página sai comprimida e com `Cache-Control: no-cache`, no PR (imagem local) e depois de publicar.
+
 ## `.github/workflows/jira.yml`
 
 - `name: Jira`: Move os cards do Jira conforme o trabalho anda no GitHub: branch criada (brv-14-...)      → Em andamento  (só se o card ainda estiver em "A fazer") PR aberto ("BRV-14: ...")       → Em análise    (nunca mexe em card concluído) PR mesclado                     → Concluído     (nunca mexe em card concluído)
@@ -183,6 +189,18 @@ Custo: 6 execuções por dia de menos de 1 minuto (só curl, sem checkout nem na
 ## `Rakefile`
 
 - `Rake::TestTask.new(:test) do |task|`: bundle exec rake test (ou só bundle exec rake) roda todos os testes. O bundler/gem_tasks acima traz o rake build e o rake release, usados na publicação.
+
+## `deploy/cloudrun/Dockerfile`
+
+- `FROM debian:trixie-slim AS comprimido`: Gera ao lado de cada arquivo de texto de public/ uma cópia .br e outra .gz. O WEBrick não comprime nada sozinho.
+
+## `deploy/cloudrun/servidor.rb`
+
+- `class Arquivos < WEBrick::HTTPServlet::FileHandler`: Serve a cópia .br ou .gz quando o navegador aceita (Accept-Encoding) e manda `Vary: Accept-Encoding`. Só troca respostas 200 de arquivo: pedido com Range (206) e 304 continuam como o WEBrick fez.
+
+## `deploy/cloudrun/cabecalhos.json`
+
+- `"Cache-Control": "no-cache"`: A página e os arquivos sempre conferem com o servidor (resposta 304 se nada mudou). Sem isso o navegador guardava a página antiga por um tempo depois de um deploy. As fontes trocam por um cache de um ano, e a API manda o próprio cabeçalho.
 
 ## `public/app.mjs`
 
