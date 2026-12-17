@@ -39,7 +39,7 @@ PR de fork não é mesclado sozinho: precisa de revisão.
 | `bundle exec rubocop` | Estilo |
 | `bundle exec rbs -r uri -I sig validate` | Assinaturas de tipo (`sig/`); método público novo precisa de assinatura |
 | `node --test "test/js/*.test.mjs"` | Testes da página (`public/`) |
-| `npx prettier@3.8.1 --check public test/js vercel.json` | Formatação da página (mesma versão da CI) |
+| `npx prettier@3.8.1 --check public test/js deploy/cloudrun/cabecalhos.json` | Formatação da página (mesma versão da CI) |
 
 ## Como publicar uma versão
 
@@ -77,14 +77,11 @@ quebra quem já usa → 1.0.0.
   não existe ou o Jira não responde, ele só avisa.
 - Se você mudar o `auto-merge.yml`, abra o PR como rascunho: até o merge, quem decide é a
   versão antiga, que está na `main`.
-- **Vercel no plano gratuito**: cada deploy guarda uma cópia da função Ruby, e o espaço
-  (Function Storage) é limitado. Por isso:
-  - não há prévia por PR (`git.deploymentEnabled` no `vercel.json`): só a `main` publica;
-  - a produção só é publicada quando a página, a API ou a gem mudam
-    (`scripts/vercel-ignorar-build.sh`). PR só de README ou de workflow não gera deploy.
-  - A CI cobre o que a prévia conferia: testa a função `api/validar.rb` e a página.
-- A função `api/validar.rb` responde com cache de 1 dia na Vercel (a resposta só depende
-  da URL). Isso economiza execuções no plano gratuito.
+- **Google Cloud Run**: o site roda num container em São Paulo (`deploy/cloudrun/`). Cada
+  merge automático publica a `main` (`cloud-run.yml`); um PR que mexe em `deploy/cloudrun/`
+  monta a imagem e testa antes. Não há prévia por PR: a CI testa a função `api/validar.rb`
+  e a página.
+- Cabeçalhos de segurança e cache ficam em `deploy/cloudrun/cabecalhos.json`.
 - O `uptime.yml` confere a página e a `/api/validar` a cada 4 horas e depois de cada deploy
   de produção, e abre (ou fecha) sozinho uma issue com o rótulo `uptime`. Mudou o título da
   página ou a resposta da API de propósito? Mude o `uptime.yml` no mesmo PR.

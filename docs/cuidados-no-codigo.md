@@ -4,8 +4,6 @@ O que não dá para ler no nome nem no teste: página, testes, scripts e workflo
 
 ## `public/index.html`
 
-- O site também abre em br-validators-gem.vercel.app; o canonical diz qual é o principal.
-
 - Cor da barra do navegador no celular; o tema.js troca no tema claro.
 
 - As fontes aparecem logo no título: carregar junto com o CSS evita a troca na tela.
@@ -52,7 +50,7 @@ Precisa de JIRA_EMAIL e JIRA_API_TOKEN (secrets do GitHub) e JIRA_SITE.
 
 Para segurar um PR (revisar com calma, esperar algo), use o rótulo "segurar" ou deixe o PR em rascunho. Do Dependabot, entra sozinho o grupo "actions" (versões das Actions dos workflows, que a CI inteira e o actionlint conferem).
 
-O PR só entra se: 1. não é rascunho, não tem o rótulo "segurar" e vem deste repositório; 2. a CI passou no commit ATUAL do PR (a CI testa a gem, a função da API e a página; as prévias da Vercel estão desligadas para economizar o plano grátis); 3. o PR está atualizado com a main (o que foi testado é exatamente o que vai para a main). Atrás da main? Clique em "Update branch" e espere. Nunca roda o código do PR: só a API do GitHub e o script do Jira da main.
+O PR só entra se: 1. não é rascunho, não tem o rótulo "segurar" e vem deste repositório; 2. a CI passou no commit ATUAL do PR (a CI testa a gem, a função da API e a página; não há prévia por PR); 3. o PR está atualizado com a main (o que foi testado é exatamente o que vai para a main). Atrás da main? Clique em "Update branch" e espere. Nunca roda o código do PR: só a API do GitHub e o script do Jira da main.
 
 - `actions: read`: ler as execuções da CI
 
@@ -69,6 +67,8 @@ O PR só entra se: 1. não é rascunho, não tem o rótulo "segurar" e vem deste
 - `behind=$(gh api "repos/$REPO/compare/main...$SHA" --jq .behind_by)`: 3. Atualizado com a main?
 
 - `gh pr merge "$number" --repo "$REPO" --squash --delete-branch --match-head-commit "$SHA" \`: Mensagem do commit na main: só o título do PR, sem a lista de commits da branch.
+
+- `gh workflow run cloud-run.yml --repo "$REPO" --ref main`: O merge feito com o GITHUB_TOKEN não dispara o push na main, então o deploy do Cloud Run é chamado aqui. Por isso o job pede `actions: write`.
 
 - `key=$(printf '%s' "$title" | grep -oiE '^BRV-[0-9]+' ||`: Card do Jira: a chave vem do começo do título ("BRV-14: ...") ou da branch.
 
@@ -146,11 +146,11 @@ Custo: o job só roda quando o texto tem o rodapé (o "if" abaixo). Nos outros c
 
 Custo: 6 execuções por dia de menos de 1 minuto (só curl, sem checkout nem navegador). O repositório é público: minutos sem limite.
 
-- `status:`: A Vercel avisa o GitHub com um "commit status" (contexto "Vercel") quando um deploy termina. Por isso o gatilho é "status" e não "deployment_status".
+- `workflow_run:`: Roda quando o workflow "Cloud Run" termina. Os de PR (que só montam a imagem) não contam.
 
 - `if: >-`: Em deploys, só os que deram certo e vieram da main (produção).
 
-- `concurrency:`: Uma verificação por vez. Fica no job (e não no workflow) porque cada deploy gera vários avisos de status: os que são pulados não podem cancelar o que importa.
+- `concurrency:`: Uma verificação por vez. Fica no job (e não no workflow): as execuções puladas não podem cancelar a que importa.
 
 - `expect() {`: expect CAMINHO STATUS [TEXTO]: confere o status HTTP e, se passado, um trecho da resposta. Tenta até 3 vezes (com 60 s de intervalo) antes de considerar falha.
 
@@ -160,7 +160,7 @@ Custo: 6 execuções por dia de menos de 1 minuto (só curl, sem checkout nem na
 
 - `expect "/api/validar?documento=nenhum&valor=1" 400 "documento deve ser um destes"`: Documento que não existe: a função recusa com 400 e lista os que existem.
 
-- `headers=$(curl --silent --max-time 30 --head "$SITE/" || true)`: Cabeçalhos de segurança da página (definidos no vercel.json; o HSTS vem da Vercel).
+- `headers=$(curl --silent --max-time 30 --head "$SITE/" || true)`: Cabeçalhos de segurança da página (definidos em deploy/cloudrun/cabecalhos.json).
 
 - `- name: Fechar a issue de deploy com falha`: Deploy de produção que deu certo resolve a falha de deploy anterior.
 
@@ -176,7 +176,7 @@ Custo: 6 execuções por dia de menos de 1 minuto (só curl, sem checkout nem na
 
 - `gemspec`: As informações da gem (nome, versão, Ruby mínimo) ficam no br_validators.gemspec.
 
-- `group :development, :test do`: Só para desenvolvimento e testes. Quem instala a gem não recebe nenhuma delas, e a função da Vercel (api/validar.rb) também não: ela usa BUNDLE_WITHOUT.
+- `group :development, :test do`: Só para desenvolvimento e testes. Quem instala a gem não recebe nenhuma delas, e o container do Cloud Run também não.
 
 - `gem "rbs", require: false`: Confere as assinaturas de tipo de sig/ (rbs validate).
 
@@ -258,7 +258,7 @@ Custo: 6 execuções por dia de menos de 1 minuto (só curl, sem checkout nem na
 
 ## `public/style.css`
 
-- `@font-face {`: Visual do portfólio (pedrassolli.vercel.app): mesmas cores, fontes, fundo e componentes, tirados de frontend/src/styles/tokens.css e dos *.module.css de lá (repositório PedroPedrassolli/portfolio). Mudou o portfólio? Comece por estes tokens. Tema escuro por padrão. O claro entra com data-tema="claro" no <html> (tema.js e app.mjs). A janela de código fica escura nos dois temas, como no portfólio.
+- `@font-face {`: Visual do portfólio: mesmas cores, fontes, fundo e componentes, tirados de frontend/src/styles/tokens.css e dos *.module.css de lá (repositório PedroPedrassolli/portfolio). Mudou o portfólio? Comece por estes tokens. Tema escuro por padrão. O claro entra com data-tema="claro" no <html> (tema.js e app.mjs). A janela de código fica escura nos dois temas, como no portfólio.
 
 - `@font-face {`: Geist e Geist Mono (licença OFL, em /fontes): variáveis, um arquivo por família.
 
@@ -342,16 +342,6 @@ Custo: 6 execuções por dia de menos de 1 minuto (só curl, sem checkout nem na
 
 - `document.querySelector('meta[name="theme-color"]').content = "#fafafc";`: Cor da barra do navegador no celular, igual ao fundo da página.
 
-## `scripts/vercel-ignorar-build.sh`
-
-- `if [ "$VERCEL_ENV" != "production" ]; then`: A Vercel roda este script antes de cada build ("ignoreCommand" no vercel.json). saída 0 = pula o build (nenhum deploy novo); saída 1 = faz o build e publica.
-
-Por quê: no plano gratuito, cada deploy guarda uma cópia da função Ruby e o espaço para isso (Function Storage) é limitado. Só vale publicar quando muda algo que a página ou a API usam.
-
-As prévias (branches que não são a main) já vêm desligadas pelo git.deploymentEnabled do vercel.json; a checagem do VERCEL_ENV é uma garantia.
-
-- `if git diff --quiet HEAD^ HEAD -- api public lib vercel.json Gemfile \`: HEAD^ é o commit anterior da main. Um merge que só mudou README, testes ou workflows não mexe em nada do que vai para o ar. O ":!" exclui arquivos da comparação. A função da Vercel não carrega: - as consultas online (consulta.rb); - o número da versão (version.rb); - a integração com o ActiveModel (active_model.rb, validators/ e locale/), que só entra quando o projeto tem o Rails, e a Vercel instala sem as gems de teste.
-
 ## `test/active_model_test.rb`
 
 - `class Cadastro`: Model de exemplo, só para os testes.
@@ -360,9 +350,9 @@ As prévias (branches que não são a main) já vêm desligadas pelo git.deploym
 
 ## `test/api_validar_test.rb`
 
-- `describe "api/validar.rb" do`: Testa a função da Vercel sem servidor: o request e o response são objetos simples com os mesmos métodos que o runtime usa.
+- `describe "api/validar.rb" do`: Testa a função sem servidor: o request e o response são objetos simples com os mesmos métodos que o runtime usa.
 
-- `it "aceita a linha de boleto copiada com espaço não separável" do`: O WEBrick da Vercel entrega os parâmetros como bytes (encoding binário).
+- `it "aceita a linha de boleto copiada com espaço não separável" do`: O WEBrick entrega os parâmetros como bytes (encoding binário).
 
 ## `test/assinaturas_test.rb`
 

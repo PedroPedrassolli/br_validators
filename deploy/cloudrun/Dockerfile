@@ -4,7 +4,7 @@ WORKDIR /app
 COPY lib lib
 COPY api api
 COPY public public
-COPY vercel.json deploy/cloudrun/servidor.rb ./
+COPY deploy/cloudrun/cabecalhos.json deploy/cloudrun/servidor.rb ./
 ENV PORT=8080
 EXPOSE 8080
 CMD ["ruby", "servidor.rb", "public"]

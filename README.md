@@ -4,7 +4,7 @@
 [![CI](https://github.com/PedroPedrassolli/br_validators/actions/workflows/ci.yml/badge.svg)](https://github.com/PedroPedrassolli/br_validators/actions/workflows/ci.yml)
 
 Gem Ruby para validar e formatar documentos brasileiros, sem dependências. Dá para
-testar cada documento no navegador em https://br-validators.vercel.app.
+testar cada documento no navegador em https://br-validators-349061930173.southamerica-east1.run.app.
 
 ```ruby
 require "br_validators"
@@ -183,16 +183,16 @@ ferramenta que lê RBS. A CI confere as assinaturas em todo pull request.
 
 ## Página de teste
 
-Dá para testar cada validador no navegador em https://br-validators.vercel.app. O link
+Dá para testar cada validador no navegador em https://br-validators-349061930173.southamerica-east1.run.app. O link
 pode abrir direto num documento: `?documento=placa`, `?documento=boleto`... A página
 mostra o resultado, explica por que um número é inválido e monta o trecho de código
 Ruby que faz o mesmo.
 
 A página (`public/`) é HTML, CSS e JavaScript puro, sem build, e chama uma função Ruby
-da Vercel (`api/validar.rb`) que usa a própria gem, então as regras ficam num lugar só.
+(`api/validar.rb`) que usa a própria gem, então as regras ficam num lugar só.
 Ela roda com uma Content Security Policy sem `unsafe-inline` e com Trusted Types: nenhum
 código consegue montar HTML ou script a partir de texto.
-O visual segue o do [portfólio do autor](https://pedrassolli.vercel.app), com as fontes
+O visual segue o do [portfólio do autor](https://portfolio-349061930173.southamerica-east1.run.app), com as fontes
 [Geist e Geist Mono](https://github.com/vercel/geist-font) (licença OFL, em
 `public/fontes`).
 
@@ -206,6 +206,10 @@ GET /api/validar?documento=titulo_eleitor&valor=1023%208501%200671
 
 `caracteres` é o tamanho sem pontos, traços e espaços (para a chave Pix, `null`).
 
+A página roda no Google Cloud Run, em São Paulo. `deploy/cloudrun/servidor.rb` serve o
+`public/`, liga a `/api/validar` e põe os cabeçalhos de segurança de
+`deploy/cloudrun/cabecalhos.json`. Cada merge na `main` publica sozinho (`cloud-run.yml`).
+
 ## Desenvolvimento
 
 Precisa de Ruby 3.3 ou mais novo.
@@ -216,7 +220,7 @@ bundle exec rake test   # testes (a cobertura mínima é 100% das linhas)
 bundle exec rubocop     # estilo
 bundle exec rbs -r uri -I sig validate   # assinaturas de tipo
 node --test "test/js/*.test.mjs"   # testes da página de teste
-npx -y prettier@3.8.1 --check public test/js vercel.json   # formatação da página
+npx -y prettier@3.8.1 --check public test/js deploy/cloudrun/cabecalhos.json   # formatação da página
 ```
 
 A CI roda tudo isso nas versões de Ruby suportadas, monta e instala a gem e confere os
