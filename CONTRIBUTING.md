@@ -78,9 +78,10 @@ quebra quem já usa → 1.0.0.
 - Se você mudar o `auto-merge.yml`, abra o PR como rascunho: até o merge, quem decide é a
   versão antiga, que está na `main`.
 - **Google Cloud Run**: o site roda num container em São Paulo (`deploy/cloudrun/`). Cada
-  merge automático publica a `main` (`cloud-run.yml`); um PR que mexe em `deploy/cloudrun/`
-  monta a imagem e testa antes. Não há prévia por PR: a CI testa a função `api/validar.rb`
-  e a página.
+  merge automático publica a `main` (`cloud-run.yml`). Não há prévia por PR: a CI testa a função
+  `api/validar.rb`, a página e a própria imagem do container (job `imagem`), em todo PR. Se a
+  publicação falha, o `cloud-run.yml` abre uma issue com o rótulo `deploy`, e o Uptime fecha
+  quando a próxima passa.
 - Cabeçalhos de segurança e cache ficam em `deploy/cloudrun/cabecalhos.json`.
 - O `uptime.yml` confere a página e a `/api/validar` a cada 4 horas e depois de cada deploy
   de produção, e abre (ou fecha) sozinho uma issue com o rótulo `uptime`. Mudou o título da
