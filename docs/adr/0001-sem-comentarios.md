@@ -1,13 +1,13 @@
 # ADR 0001: código sem comentários
 
 - **Data:** 13/12/2026
-- **Situação:** aceita (BRV-31). É a mesma regra do GX Project.
+- **Situação:** aceita (BRV-31). É a mesma regra do Duel Project.
 
 ## Contexto
 
 A regra de cada documento e o link da fonte oficial ficavam no comentário do módulo, e o
 resto do porquê espalhado pelo código, pela página e pelos workflows. Comentário envelhece
-sem ninguém perceber. O Pedro pediu a regra do GX Project aqui também.
+sem ninguém perceber. O Pedro pediu a regra do Duel Project aqui também.
 
 ## Decisão
 
